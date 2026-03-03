@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/json-server/schema.json",
+  "posts": [
+    { "id": "1", "title": "a title", "views": 100, "isDeleted": false },
+    { "id": "2", "title": "another title", "views": 200, "isDeleted": false },
+    { "id": "3", "title": "deleted post example", "views": 50, "isDeleted": true }
+  ],
+  "comments": [
+    { "id": "1", "text": "a comment about post 1", "postId": "1", "isDeleted": false },
+    { "id": "2", "text": "another comment about post 1", "postId": "1", "isDeleted": false },
+    { "id": "3", "text": "deleted comment example", "postId": "1", "isDeleted": true }
+  ],
+  "profile": {
+    "name": "typicode"
+  }
+}

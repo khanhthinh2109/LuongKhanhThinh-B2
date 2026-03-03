@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog Posts - CRUD Operations</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1, h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .form-section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-right: 5px;
+    }
+
+    .btn-primary {
+      background: #007bff;
+      color: white;
+    }
+
+    .btn-success {
+      background: #28a745;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+    }
+
+    .btn-warning {
+      background: #ffc107;
+      color: #333;
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+
+    button:hover {
+      opacity: 0.8;
+    }
+
+    .posts-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .post-card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .post-card.is-deleted {
+      background: #ffebee;
+      opacity: 0.7;
+    }
+
+    .post-card.is-deleted .post-title,
+    .post-card.is-deleted .post-content {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .post-id {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .post-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .post-content {
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .post-meta {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 10px;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .comments-section {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #eee;
+    }
+
+    .comments-toggle {
+      background: #17a2b8;
+      margin-bottom: 10px;
+    }
+
+    .comment-item {
+      background: #f9f9f9;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+      border-left: 3px solid #007bff;
+    }
+
+    .comment-item.is-deleted {
+      background: #ffebee;
+      border-left-color: #dc3545;
+      opacity: 0.7;
+    }
+
+    .comment-item.is-deleted .comment-text {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .comment-id {
+      font-size: 11px;
+      color: #999;
+    }
+
+    .comment-text {
+      color: #555;
+      margin-bottom: 5px;
+    }
+
+    .comment-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .comment-actions button {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .add-comment-form {
+      margin-top: 10px;
+      padding: 10px;
+      background: #f0f0f0;
+      border-radius: 4px;
+    }
+
+    .add-comment-form textarea {
+      min-height: 50px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .deleted-badge {
+      background: #dc3545;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-left: 10px;
+    }
+
+    .edit-form {
+      background: #f0f0f0;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Blog Posts Management</h1>
+
+    <div class="toolbar">
+      <button class="btn-secondary" onclick="showActivePosts()">Hiện bài viết đang hoạt động</button>
+      <button class="btn-warning" onclick="showAllPosts()">Hiện tất cả (bao gồm đã xóa)</button>
+    </div>
+
+    <div class="form-section">
+      <h2>Thêm bài viết mới</h2>
+      <form id="postForm">
+        <div class="form-group">
+          <label for="postTitle">Tiêu đề:</label>
+          <input type="text" id="postTitle" required>
+        </div>
+        <div class="form-group">
+          <label for="postViews">Lượt xem:</label>
+          <input type="number" id="postViews" value="0">
+        </div>
+        <button type="submit" class="btn-primary">Thêm bài viết</button>
+      </form>
+    </div>
+
+    <div class="posts-grid" id="postsContainer"></div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:3000';
+    let showDeleted = false;
+
+    // Load posts
+    async function loadPosts() {
+      const url = showDeleted ? `${API_URL}/posts?includeDeleted=true` : `${API_URL}/posts`;
+      const response = await fetch(url);
+      const posts = await response.json();
+      displayPosts(posts);
+    }
+
+    // Display posts
+    function displayPosts(posts) {
+      const container = document.getElementById('postsContainer');
+      container.innerHTML = '';
+
+      posts.forEach(post => {
+        const postCard = document.createElement('div');
+        postCard.className = `post-card ${post.isDeleted ? 'is-deleted' : ''}`;
+        postCard.id = `post-${post.id}`;
+
+        postCard.innerHTML = `
+          <div class="post-header">
+            <span class="post-id">ID: ${post.id}</span>
+            ${post.isDeleted ? '<span class="deleted-badge">Đã xóa</span>' : ''}
+          </div>
+          <div class="post-title">${escapeHtml(post.title)}</div>
+          <div class="post-meta">Lượt xem: ${post.views || 0}</div>
+          <div class="post-actions">
+            ${!post.isDeleted ? `
+              <button class="btn-warning" onclick="editPost('${post.id}')">Sửa</button>
+              <button class="btn-danger" onclick="deletePost('${post.id}')">Xóa</button>
+            ` : `
+              <button class="btn-success" onclick="restorePost('${post.id}')">Khôi phục</button>
+              <button class="btn-danger" onclick="permanentDeletePost('${post.id}')">Xóa vĩnh viễn</button>
+            `}
+            <button class="btn-primary comments-toggle" onclick="toggleComments('${post.id}')">Bình luận</button>
+          </div>
+          <div class="comments-section" id="comments-${post.id}" style="display: none;">
+            <h3>Bình luận</h3>
+            <div id="comments-list-${post.id}"></div>
+            <div class="add-comment-form">
+              <textarea id="comment-text-${post.id}" placeholder="Viết bình luận..."></textarea>
+              <button class="btn-success" onclick="addComment('${post.id}')">Thêm bình luận</button>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(postCard);
+      });
+    }
+
+    // Add post
+    document.getElementById('postForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('postTitle').value;
+      const views = parseInt(document.getElementById('postViews').value) || 0;
+
+      const response = await fetch(`${API_URL}/posts`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, views })
+      });
+
+      if (response.ok) {
+        document.getElementById('postForm').reset();
+        loadPosts();
+      }
+    });
+
+    // Edit post
+    async function editPost(id) {
+      const postCard = document.getElementById(`post-${id}`);
+      const existingForm = postCard.querySelector('.edit-form');
+
+      if (existingForm) {
+        existingForm.remove();
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/posts/${id}`);
+      const post = await response.json();
+
+      const editForm = document.createElement('div');
+      editForm.className = 'edit-form';
+      editForm.innerHTML = `
+        <h3>Sửa bài viết</h3>
+        <div class="form-group">
+          <label>Tiêu đề:</label>
+          <input type="text" id="edit-title-${id}" value="${escapeHtml(post.title)}">
+        </div>
+        <div class="form-group">
+          <label>Lượt xem:</label>
+          <input type="number" id="edit-views-${id}" value="${post.views || 0}">
+        </div>
+        <button class="btn-success" onclick="updatePost('${id}')">Lưu</button>
+        <button class="btn-secondary" onclick="this.parentElement.remove()">Hủy</button>
+      `;
+
+      postCard.insertBefore(editForm, postCard.querySelector('.post-actions'));
+    }
+
+    // Update post
+    async function updatePost(id) {
+      const title = document.getElementById(`edit-title-${id}`).value;
+      const views = parseInt(document.getElementById(`edit-views-${id}`).value) || 0;
+
+      const response = await fetch(`${API_URL}/posts/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, title, views })
+      });
+
+      if (response.ok) {
+        loadPosts();
+      }
+    }
+
+    // Delete post (soft delete)
+    async function deletePost(id) {
+      if (!confirm('Bạn có chắc muốn xóa bài viết này?')) return;
+
+      const response = await fetch(`${API_URL}/posts/${id}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        loadPosts();
+      }
+    }
+
+    // Restore post
+    async function restorePost(id) {
+      const response = await fetch(`${API_URL}/posts/${id}/restore`, {
+        method: 'POST'
+      });
+
+      if (response.ok) {
+        loadPosts();
+      }
+    }
+
+    // Permanent delete post
+    async function permanentDeletePost(id) {
+      if (!confirm('Bạn có chắc muốn xóa vĩnh viễn bài viết này? Không thể khôi phục!')) return;
+
+      const response = await fetch(`${API_URL}/posts/${id}/permanent`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        loadPosts();
+      }
+    }
+
+    // Toggle comments
+    async function toggleComments(postId) {
+      const commentsSection = document.getElementById(`comments-${postId}`);
+      const commentsList = document.getElementById(`comments-list-${postId}`);
+
+      if (commentsSection.style.display === 'none') {
+        commentsSection.style.display = 'block';
+
+        // Load comments
+        const response = await fetch(`${API_URL}/comments?postId=${postId}`);
+        const comments = await response.json();
+
+        displayComments(postId, comments);
+      } else {
+        commentsSection.style.display = 'none';
+      }
+    }
+
+    // Display comments
+    function displayComments(postId, comments) {
+      const commentsList = document.getElementById(`comments-list-${postId}`);
+      commentsList.innerHTML = '';
+
+      if (comments.length === 0) {
+        commentsList.innerHTML = '<p>Chưa có bình luận nào.</p>';
+        return;
+      }
+
+      comments.forEach(comment => {
+        const commentDiv = document.createElement('div');
+        commentDiv.className = `comment-item ${comment.isDeleted ? 'is-deleted' : ''}`;
+        commentDiv.id = `comment-${comment.id}`;
+        commentDiv.innerHTML = `
+          <div class="comment-header">
+            <span class="comment-id">ID: ${comment.id}</span>
+            ${comment.isDeleted ? '<span class="deleted-badge">Đã xóa</span>' : ''}
+          </div>
+          <div class="comment-text">${escapeHtml(comment.text)}</div>
+          <div class="comment-actions">
+            ${!comment.isDeleted ? `
+              <button class="btn-warning" onclick="editComment('${comment.id}', '${postId}')">Sửa</button>
+              <button class="btn-danger" onclick="deleteComment('${comment.id}', '${postId}')">Xóa</button>
+            ` : `
+              <button class="btn-success" onclick="restoreComment('${comment.id}', '${postId}')">Khôi phục</button>
+              <button class="btn-danger" onclick="permanentDeleteComment('${comment.id}', '${postId}')">Xóa vĩnh viễn</button>
+            `}
+          </div>
+        `;
+        commentsList.appendChild(commentDiv);
+      });
+    }
+
+    // Add comment
+    async function addComment(postId) {
+      const text = document.getElementById(`comment-text-${postId}`).value.trim();
+      if (!text) return;
+
+      const response = await fetch(`${API_URL}/comments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, postId })
+      });
+
+      if (response.ok) {
+        document.getElementById(`comment-text-${postId}`).value = '';
+        toggleComments(postId); // Reload comments
+        setTimeout(() => toggleComments(postId), 100);
+      }
+    }
+
+    // Edit comment
+    async function editComment(commentId, postId) {
+      const commentDiv = document.getElementById(`comment-${commentId}`);
+      const existingForm = commentDiv.querySelector('.edit-form');
+
+      if (existingForm) {
+        existingForm.remove();
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/comments/${commentId}`);
+      const comment = await response.json();
+
+      const editForm = document.createElement('div');
+      editForm.className = 'edit-form';
+      editForm.innerHTML = `
+        <textarea id="edit-comment-text-${commentId}">${escapeHtml(comment.text)}</textarea>
+        <button class="btn-success" onclick="updateComment('${commentId}', '${postId}')">Lưu</button>
+        <button class="btn-secondary" onclick="this.parentElement.remove()">Hủy</button>
+      `;
+
+      commentDiv.querySelector('.comment-actions').before(editForm);
+    }
+
+    // Update comment
+    async function updateComment(commentId, postId) {
+      const text = document.getElementById(`edit-comment-text-${commentId}`).value;
+
+      const response = await fetch(`${API_URL}/comments/${commentId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: commentId, text, postId })
+      });
+
+      if (response.ok) {
+        toggleComments(postId); // Reload comments
+        setTimeout(() => toggleComments(postId), 100);
+      }
+    }
+
+    // Delete comment (soft delete)
+    async function deleteComment(commentId, postId) {
+      if (!confirm('Bạn có chắc muốn xóa bình luận này?')) return;
+
+      const response = await fetch(`${API_URL}/comments/${commentId}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        toggleComments(postId); // Reload comments
+        setTimeout(() => toggleComments(postId), 100);
+      }
+    }
+
+    // Restore comment
+    async function restoreComment(commentId, postId) {
+      const response = await fetch(`${API_URL}/comments/${commentId}/restore`, {
+        method: 'POST'
+      });
+
+      if (response.ok) {
+        toggleComments(postId); // Reload comments
+        setTimeout(() => toggleComments(postId), 100);
+      }
+    }
+
+    // Permanent delete comment
+    async function permanentDeleteComment(commentId, postId) {
+      if (!confirm('Bạn có chắc muốn xóa vĩnh viễn bình luận này? Không thể khôi phục!')) return;
+
+      const response = await fetch(`${API_URL}/comments/${commentId}/permanent`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        toggleComments(postId); // Reload comments
+        setTimeout(() => toggleComments(postId), 100);
+      }
+    }
+
+    // Show active posts
+    function showActivePosts() {
+      showDeleted = false;
+      loadPosts();
+    }
+
+    // Show all posts including deleted
+    function showAllPosts() {
+      showDeleted = true;
+      loadPosts();
+    }
+
+    // Escape HTML to prevent XSS
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Initial load
+    loadPosts();
+  </script>
+</body>
+</html>

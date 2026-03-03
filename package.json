@@ -1,0 +1,13 @@
+{
+  "name": "blog-crud",
+  "version": "1.0.0",
+  "description": "Blog CRUD with soft delete",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "json-server": "^1.0.0-beta.12",
+    "node": "^25.7.0"
+  }
+}
